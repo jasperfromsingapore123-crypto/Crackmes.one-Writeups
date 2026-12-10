@@ -212,7 +212,7 @@ Hence, now that we have the "target" and the decryption routine, we can derive t
 
 Solve.py:
 
-
+```
 import struct
 
 part1 = 0x30df6179
@@ -230,7 +230,7 @@ for i in range(len(encrypted)):
 	passwd += chr(encrypted[i] ^ key[i%4])
 
 print(passwd)
-
+```
 
 
 
