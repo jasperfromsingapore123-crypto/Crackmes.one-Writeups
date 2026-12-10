@@ -9,17 +9,17 @@ We are given a program which checks your input if it is correct.
 
 When run, something along these lines happens:
 
-'''
+```
 wine best_crackme.exe 
 hi? its crackme for improve ur decryption skill
 write down ur guess: test etst
 
 #ZD
-'''
+```
 
 Let us open the program in a decomp, and in my case its Binary Ninja.
 
-'''
+```
 140001290    int64_t main()
 
 1400012aa        void var_158
@@ -49,15 +49,15 @@ Let us open the program in a decomp, and in my case its Binary Ninja.
 140001368        int128_t var_120
 140001368        __builtin_memset(dest: &var_120, ch: 0, count: 0x18)
 140001373        void* temp_2 = var - input2_1
-'''
+```
 
 This is the first section of the main() function. Binary ninja has failed to distinguish 
 
-'''
+```
 1400012b4        int128_t input = zx.o(0)
 1400012bb        void* temp = nullptr
 1400012bf        int64_t var_c0 = 0xf
-'''
+```
 
 By MSVC std::string convention, 
 
@@ -71,7 +71,7 @@ Let us progress into the decomp.
 
 
 
-'''
+```
 1400015d7            if (count != buffer2_1 + 8 - buffer2)
 1400015d7            {
 140001680            FAILURE:
@@ -109,7 +109,7 @@ Let us progress into the decomp.
 1400015e4                if (memcmp(buffer1, buffer2, count) != 0)
 1400015e4                    goto FAILURE
 
-'''
+```
 
 
 Now, there are 2 checks that decide if it passes. The first check verifies length: it must equal 8. 
@@ -119,7 +119,7 @@ As a reminder, syntax of memcmp is int memcmp(const void *ptr1, const void *ptr2
 
 Now, we need to investigate how our input is transformed, before we can determined the correct input.
 
-'''
+```
 140001338        uint32_t var_128 = (_mm_cvtepi32_ps(temp.d s/ 3 * 2)).d
 14000133e        int128_t* input1 = &input
 140001342        int128_t* input2 = input.q
@@ -181,20 +181,20 @@ Now, we need to investigate how our input is transformed, before we can determin
 14000142f            }
 
 
-'''
+```
 
 (provided more than just the decrypt loop for clarity). Upon tracing backwards, we realise that r10_1 is just a copy of our input. It is xor-ed with r8_1, which is our length of our key, transformed:
 
-'''
+```
 140001338        uint32_t var_128 = (_mm_cvtepi32_ps(temp.d s/ 3 * 2)).d
-'''
+```
 
 Now, we have the decryption idea. Whats our target anyways?
 
 let us just focus here:
 
 
-'''
+```
 140001585            int32_t var_130_2 = 0x30df6179
 14000158d            int32_t var_12c_2 = 0x32ef6469
 140001595            int64_t buffer2 = (zx.o(0)).q
@@ -203,7 +203,7 @@ let us just focus here:
 1400015a8            buffer2 = buffer2_1
 1400015b9            *buffer2_1 = var_130_2.q
 
-'''
+```
 
 Upon tracing the vars, we find out that our target is basically just var_130_2 and var_12c_2.
 
